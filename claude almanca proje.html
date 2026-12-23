@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Antalya Deutsch — Spielend Lernen</title>
+<style>
+  :root {
+    --sea: #1B6B8A;
+    --sea-deep: #0E4A63;
+    --sand: #F6EBD4;
+    --sand-2: #EAD6B0;
+    --orange: #E8803A;
+    --orange-deep: #C4622A;
+    --navy: #12384A;
+    --muted: #4F6E7C;
+    --green: #2E8B6A;
+    --red: #C8443A;
+    --paper: #FFFBF3;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--sand); color: var(--navy);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .serif { font-family: Georgia, "Times New Roman", serif; }
+
+  body { display: flex; flex-direction: column; }
+
+  /* HEADER */
+  header { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 18px; background: var(--sea); color: var(--paper); }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .sun-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 4px rgba(232,128,58,.25); }
+  .brand h1 { margin: 0; font-family: Georgia, serif; font-size: 20px; font-weight: 700; white-space: nowrap; }
+  .hdr-right { display: flex; align-items: center; gap: 10px; }
+  .progress { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25);
+    padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .progress-bar { width: 60px; height: 6px; border-radius: 999px; background: rgba(255,255,255,.3); overflow: hidden; }
+  .progress-bar > span { display: block; height: 100%; width: 0; background: var(--orange); transition: width .4s ease; }
+  .icon-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.12);
+    color: var(--paper); cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: background .2s, transform .14s; }
+  .icon-btn:hover { background: rgba(255,255,255,.24); }
+  .icon-btn:active { transform: scale(.95); }
+
+  /* MAP */
+  main { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #3E8FAA; }
+  #antalyaMap { width: 100%; height: 100%; display: block; user-select: none; }
+  .wave { animation: bob 6s ease-in-out infinite; }
+  .wave.b { animation-duration: 8s; animation-direction: reverse; }
+  @keyframes bob { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-16px); } }
+  .boat { animation: rock 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
+  @keyframes rock { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+  .map-pin { cursor: pointer; transition: transform .22s cubic-bezier(.34,1.56,.64,1); transform-box: fill-box; transform-origin: center bottom; }
+  .map-pin:hover, .map-pin:focus { transform: scale(1.12) translateY(-3px); outline: none; }
+  .pin-ring { transform-box: fill-box; transform-origin: center; animation: ring 2.4s ease-out infinite; }
+  @keyframes ring { 0% { transform: scale(1); opacity: .55; } 75%,100% { transform: scale(2.1); opacity: 0; } }
+  .legend-text { font-family: -apple-system, Segoe UI, Roboto, sans-serif; font-size: 11.5px; font-weight: 600; fill: var(--navy); }
+
+  /* FULLSCREEN MODALS */
+  .modal { position: fixed; inset: 0; z-index: 50; display: none; flex-direction: column; background: var(--navy); }
+  .modal.open { display: flex; animation: fade .25s ease-out; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  .modal-top { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px;
+    background: rgba(14,74,99,.94); color: var(--paper); }
+  .modal-top .title { min-width: 0; }
+  .modal-top h2 { margin: 0; font-family: Georgia, serif; font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .modal-top p { margin: 2px 0 0; font-size: 12px; opacity: .85; }
+  .modal-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .badge { background: var(--orange); color: #fff; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .pill-btn { border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.12); color: var(--paper); border-radius: 999px;
+    padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background .2s, transform .14s; }
+  .pill-btn:hover { background: rgba(255,255,255,.24); }
+  .pill-btn:active { transform: scale(.97); }
+
+  .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+  .stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .shake { animation: shake .42s ease-out; }
+  @keyframes shake { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-7px,5px); } 40% { transform: translate(7px,-4px); } 60% { transform: translate(-5px,3px); } 80% { transform: translate(4px,-2px); } }
+
+  .overlay { position: absolute; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; padding: 18px;
+    background: rgba(18,56,74,.62); backdrop-filter: blur(4px); }
+  .overlay.show { display: flex; animation: fade .3s ease-out; }
+  .card { background: var(--paper); border-radius: 22px; padding: 24px; max-width: 420px; width: 100%; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+  .card h3 { margin: 4px 0 8px; font-family: Georgia, serif; font-size: 24px; }
+  .card p { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .card .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .btn { border: none; border-radius: 14px; padding: 11px 18px; font-size: 14px; font-weight: 700; cursor: pointer; transition: background .2s, transform .14s; }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: var(--orange); color: #fff; }
+  .btn-primary:hover { background: var(--orange-deep); }
+  .btn-ghost { background: var(--sand-2); color: var(--navy); }
+  .btn-ghost:hover { background: #E2C99C; }
+
+  .question-bar { flex-shrink: 0; background: var(--paper); padding: 14px 16px; border-top: 3px solid var(--orange); }
+  .question-bar .kicker { font-size: 12px; font-weight: 700; color: var(--orange-deep); margin: 0 0 4px; }
+  .question-bar .q { font-family: Georgia, serif; font-size: 19px; font-weight: 700; margin: 0 0 12px; }
+  .options { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  @media (min-width: 640px) { .options { grid-template-columns: repeat(3, 1fr); } }
+  .opt { border: 1.5px solid #E5D3B2; background: #fff; color: var(--navy); border-radius: 14px; padding: 12px 14px; text-align: left;
+    font-size: 15px; font-weight: 600; cursor: pointer; transition: background .2s, border-color .2s, transform .14s; }
+  .opt:hover { background: var(--sand); border-color: var(--sea); }
+  .opt:active { transform: scale(.98); }
+
+  /* VIDEO */
+  #videoModal { background: #0B2C3B; }
+  .video-sub { position: absolute; left: 0; right: 0; bottom: 96px; z-index: 5; padding: 0 22px; pointer-events: none; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+  .video-sub .meta { font-size: 12px; color: #FBE3C0; font-weight: 600; margin: 0 0 6px; }
+  .video-sub .de { font-family: Georgia, serif; font-size: clamp(18px, 3.2vw, 34px); font-weight: 700; color: #fff; line-height: 1.3; margin: 0; max-width: 900px; }
+  .video-sub .tr { font-size: clamp(13px, 1.8vw, 18px); color: #DDEFF5; margin: 8px 0 0; max-width: 900px; line-height: 1.45; }
+  .control { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    background: rgba(11,44,59,.82); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.14); border-radius: 18px; padding: 10px 14px; color: #fff; }
+  .control .pill-btn { padding: 7px 12px; }
+  .control input[type=range] { flex: 1; min-width: 120px; accent-color: var(--orange); }
+  .control .time { font-size: 13px; font-variant-numeric: tabular-nums; color: #DDEFF5; }
+  .ken-burns { animation: kb 24s ease-in-out infinite alternate; transform-origin: center; }
+  .ken-burns.paused { animation-play-state: paused; }
+  @keyframes kb { from { transform: scale(1) translate(0,0); } to { transform: scale(1.08) translate(-1.5%, -1%); } }
+  .cloud { animation: drift 28s ease-in-out infinite alternate; }
+  .cloud.b { animation-duration: 36s; animation-delay: -10s; }
+  @keyframes drift { from { transform: translateX(-30px); } to { transform: translateX(40px); } }
+  .sun-glow { animation: glow 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes glow { 0%,100% { opacity: .55; } 50% { opacity: .9; } }
+  .scene-wave { animation: bob 7s ease-in-out infinite; }
+  .smoke-puff { animation: rise 2.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes rise { 0% { transform: translateY(0) scale(.7); opacity: 0; } 25% { opacity: .7; } 100% { transform: translateY(-80px) scale(1.8); opacity: 0; } }
+  .flame { animation: flicker .3s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center bottom; }
+  @keyframes flicker { from { transform: scaleY(1) scaleX(1); } to { transform: scaleY(1.18) scaleX(.9); } }
+  .bubble { animation: bubble 1.1s ease-in infinite; }
+  @keyframes bubble { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: .9; } 100% { transform: translateY(-16px); opacity: 0; } }
+  .steam { animation: rise 2.1s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+
+  /* KITCHEN */
+  .pan-toss { animation: toss .85s cubic-bezier(.22,.68,.36,1.2); transform-box: fill-box; transform-origin: center; }
+  @keyframes toss { 0% { transform: rotate(0) translateY(0); } 28% { transform: rotate(-14deg) translateY(-30px); } 55% { transform: rotate(5deg) translateY(-8px); } 78% { transform: rotate(-6deg) translateY(-12px); } 100% { transform: rotate(0) translateY(0); } }
+  .sparkle { animation: spark .7s ease-out forwards; transform-box: fill-box; transform-origin: center; }
+  @keyframes spark { 0% { transform: scale(.2); opacity: 1; } 100% { transform: scale(1.8); opacity: 0; } }
+
+  /* ARCHERY */
+  .arrow { transition: transform .5s cubic-bezier(.3,.1,.6,1); }
+  .arrow.drop { transition: transform .7s cubic-bezier(.55,.06,.68,.19), opacity .7s ease-in; }
+  .balloon { cursor: pointer; transition: filter .2s; pointer-events: all; }
+  #videoStage svg, #archeryBg svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .balloon:hover { filter: brightness(1.08); }
+  .balloon .body { transform-box: fill-box; transform-origin: center bottom; animation: sway 3.6s ease-in-out infinite; }
+  .balloon:nth-child(2) .body { animation-duration: 4.2s; animation-delay: -1s; }
+  .balloon:nth-child(3) .body { animation-duration: 3.8s; animation-delay: -2s; }
+  @keyframes sway { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-9px) rotate(2deg); } }
+  .balloon-pop { transition: transform .3s ease-in, opacity .3s ease-in; transform-box: fill-box; transform-origin: center; }
+  .confetti { transition: transform .7s ease-out, opacity .7s ease-out; }
+  .target { transform-box: fill-box; transform-origin: center; }
+  .target.wobble { animation: wob .65s ease-out; }
+  @keyframes wob { 0%,100% { transform: rotate(0); } 20% { transform: rotate(6deg); } 45% { transform: rotate(-5deg); } 70% { transform: rotate(3deg); } }
+  .hint { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 4; background: rgba(18,56,74,.7); color: #FBE3C0;
+    font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: 999px; pointer-events: none; white-space: nowrap; }
+
+  /* Video atmosphere */
+  .layer-far { animation: pFar 30s ease-in-out infinite alternate; }
+  .layer-near { animation: pNear 22s ease-in-out infinite alternate; }
+  @keyframes pFar { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
+  @keyframes pNear { from { transform: translateX(-26px); } to { transform: translateX(26px); } }
+  .bird { animation: fly 26s linear infinite; }
+  @keyframes fly { from { transform: translateX(-80px); } to { transform: translateX(1000px); } }
+  .walker { animation: walk 14s ease-in-out infinite alternate; }
+  @keyframes walk { from { transform: translateX(-90px); } to { transform: translateX(90px); } }
+  .rays { transform-origin: 720px 130px; animation: spin 80s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .glint { animation: twinkle 2.4s ease-in-out infinite; }
+  @keyframes twinkle { 0%,100% { opacity: .15; } 50% { opacity: .9; } }
+  .mote { animation: floatM 7s ease-in-out infinite; }
+  @keyframes floatM { 0%,100% { transform: translateY(0); opacity: .3; } 50% { transform: translateY(-14px); opacity: .9; } }
+  .streak { opacity: .28; animation: wind 4.5s linear infinite; }
+  @keyframes wind { from { transform: translateX(-120px); } to { transform: translateX(1000px); } }
+  .sub-in { animation: subIn .5s ease-out; }
+  @keyframes subIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* Game atmosphere */
+  .chef { animation: chefBob 2.4s ease-in-out infinite; }
+  @keyframes chefBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .ember { animation: ember 1.3s ease-out infinite; }
+  @keyframes ember { 0% { transform: translate(0,0); opacity: 1; } 100% { transform: translate(10px,-70px); opacity: 0; } }
+  .reticle { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; pointer-events: none; z-index: 12; opacity: 0;
+    transition: opacity .2s; border-radius: 50%; border: 2px solid rgba(255,251,243,.9); box-shadow: 0 0 0 1px rgba(18,56,74,.35); }
+  .reticle::before, .reticle::after { content: ""; position: absolute; background: rgba(255,251,243,.92); }
+  .reticle::before { left: 50%; top: -9px; bottom: -9px; width: 2px; margin-left: -1px; }
+  .reticle::after { top: 50%; left: -9px; right: -9px; height: 2px; margin-top: -1px; }
+  .toast { position: absolute; left: 50%; top: 36%; z-index: 15; color: #FFFBF3; font-family: Georgia, serif; font-weight: 700;
+    font-size: clamp(18px, 3vw, 28px); padding: 8px 20px; border-radius: 999px; pointer-events: none; white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(0,0,0,.25); animation: toastUp 1.1s ease-out forwards; }
+  @keyframes toastUp { 0% { opacity: 0; transform: translate(-50%,10px) scale(.8); } 20% { opacity: 1; transform: translate(-50%,0) scale(1.05); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%,-30px); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+  @media (max-width: 520px) {
+    .progress-bar { display: none; }
+    .brand h1 { font-size: 17px; }
+    .modal-top p { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="sun-dot"></span>
+    <h1>Antalya Deutsch</h1>
+  </div>
+  <div class="hdr-right">
+    <div class="progress">
+      <span id="progressText">0 / 12 Tamamlandı</span>
+      <div class="progress-bar"><span id="progressFill"></span></div>
+    </div>
+    <button id="muteBtn" class="icon-btn" onclick="toggleMute()" title="Ses Aç/Kapat" aria-label="Ses">🔊</button>
+  </div>
+</header>
+
+<main>
+  <svg id="antalyaMap" viewBox="0 0 1200 680" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Antalya İnteraktif Haritası">
+    <defs>
+      <linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#5DB7CF"/>
+        <stop offset="55%" stop-color="#2F8EAD"/>
+        <stop offset="100%" stop-color="#1B6B8A"/>
+      </linearGradient>
+      <linearGradient id="landG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#EBCB94"/>
+        <stop offset="100%" stop-color="#F6EBD4"/>
+      </linearGradient>
+      <linearGradient id="mtnG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#8FA37A"/>
+        <stop offset="100%" stop-color="#C9BE92"/>
+      </linearGradient>
+      <filter id="pinShadow" x="-40%" y="-40%" width="180%" height="180%">
+        <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0E4A63" flood-opacity="0.4"/>
+      </filter>
+    </defs>
+
+    <rect width="1200" height="680" fill="url(#seaG)"/>
+
+    <!-- Sea depth bands -->
+    <g fill="none" stroke="#FFFFFF" stroke-opacity=".18" stroke-width="2" stroke-linecap="round">
+      <path class="wave" d="M 60 520 Q 110 506 160 520 T 260 520"/>
+      <path class="wave" d="M 380 575 Q 430 561 480 575 T 580 575"/>
+      <path class="wave" d="M 700 530 Q 750 516 800 530 T 900 530"/>
+      <path class="wave" d="M 960 580 Q 1010 566 1060 580 T 1160 580"/>
+    </g>
+    <g fill="none" stroke="#FFFFFF" stroke-opacity=".12" stroke-width="2" stroke-linecap="round">
+      <path class="wave b" d="M 190 630 Q 240 616 290 630 T 390 630"/>
+      <path class="wave b" d="M 550 640 Q 600 626 650 640 T 750 640"/>
+      <path class="wave b" d="M 850 645 Q 900 631 950 645 T 1050 645"/>
+    </g>
+
+    <!-- Boats -->
+    <g class="boat" transform="translate(340,520)"><path d="M -14 0 H 14 L 9 6 H -9 Z" fill="#FFFBF3"/><path d="M 0 0 V -16 L 10 -2 Z" fill="#E8803A"/></g>
+    <g class="boat" style="animation-delay:-1.8s" transform="translate(860,600)"><path d="M -12 0 H 12 L 8 5 H -8 Z" fill="#FFFBF3"/><path d="M 0 0 V -13 L 8 -2 Z" fill="#FFFBF3"/></g>
+
+    <!-- Land: Antalya coast with Gulf -->
+    <path d="M 0 0 L 1200 0 L 1200 402 C 1120 420 1040 446 955 430 C 875 414 805 392 735 416 C 668 440 604 466 520 444 C 445 424 378 384 298 398 C 226 412 166 462 96 444 C 50 432 22 416 0 406 Z" fill="url(#landG)" stroke="#C9A875" stroke-width="3"/>
+    <!-- Shallow turquoise shelf -->
+    <path d="M 0 408 C 22 418 50 434 96 446 C 166 464 226 414 298 400 C 378 386 445 426 520 446 C 604 468 668 442 735 418 C 805 394 875 416 955 432 C 1040 448 1120 422 1200 404 L 1200 430 C 1120 450 1040 472 955 456 C 875 440 805 418 735 442 C 668 466 604 492 520 470 C 445 450 378 410 298 424 C 226 438 166 488 96 470 C 50 458 22 442 0 432 Z" fill="#7FD1DF" opacity=".55"/>
+    <!-- Coastal foam -->
+    <path d="M 0 409 C 22 419 50 437 96 452 C 166 472 226 425 298 409 C 378 392 445 431 520 449 C 604 469 668 455 735 429 C 805 402 875 422 955 439 C 1040 455 1120 437 1200 422" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-opacity=".7"/>
+
+    <!-- Taurus mountains with snow -->
+    <g opacity=".85">
+      <path d="M 20 250 L 120 110 L 205 200 L 290 92 L 390 220 L 470 140 L 560 240 L 0 260 Z" fill="url(#mtnG)"/>
+      <path d="M 120 110 L 96 146 L 120 136 L 142 150 Z M 290 92 L 262 128 L 290 118 L 316 132 Z M 470 140 L 448 170 L 470 162 L 492 174 Z" fill="#FFFBF3"/>
+      <path d="M 760 230 L 880 92 L 980 200 L 1090 110 L 1200 240 Z" fill="url(#mtnG)"/>
+      <path d="M 880 92 L 854 128 L 880 118 L 904 132 Z M 1090 110 L 1062 148 L 1090 138 L 1116 152 Z" fill="#FFFBF3"/>
+    </g>
+
+    <!-- Labels -->
+    <text x="150" y="228" font-family="Georgia, serif" font-size="15" fill="#6B5B3C" opacity=".8" letter-spacing="3">TOROS DAĞLARI</text>
+    <text x="600" y="610" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#FFFBF3" opacity=".6" letter-spacing="6">AKDENİZ</text>
+    <text x="520" y="300" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#8C5A2B" opacity=".75" letter-spacing="2">KALEİÇİ &amp; MERKEZ</text>
+    <rect x="352" y="226" width="326" height="214" rx="34" fill="none" stroke="#8C5A2B" stroke-opacity=".3" stroke-dasharray="6 6" stroke-width="1.8"/>
+
+    <!-- Legend -->
+    <g transform="translate(22,22)">
+      <rect width="250" height="92" rx="14" fill="#FFFBF3" fill-opacity=".96"/>
+      <circle cx="22" cy="24" r="7" fill="#E8803A"/>
+      <text class="legend-text" x="38" y="28">Restoran (Mutfak Oyunu)</text>
+      <circle cx="22" cy="48" r="7" fill="#1B6B8A"/>
+      <text class="legend-text" x="38" y="52">Tarihi / Doğal (Okçuluk)</text>
+      <circle cx="22" cy="72" r="7" fill="#2E8B6A"/>
+      <text class="legend-text" x="38" y="76">Tamamlandı</text>
+    </g>
+
+    <!-- Compass -->
+    <g transform="translate(1110,600)" opacity=".9">
+      <circle r="28" fill="#FFFBF3" fill-opacity=".2" stroke="#FFFBF3" stroke-width="1.5"/>
+      <polygon points="0,-20 5,-2 0,-6 -5,-2" fill="#FFFBF3"/>
+      <polygon points="0,20 5,2 0,6 -5,2" fill="#FFFBF3" opacity=".6"/>
+      <text y="-30" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#FFFBF3">N</text>
+    </g>
+
+    <g id="mapPinsLayer"></g>
+  </svg>
+</main>
+
+<!-- VIDEO -->
+<div id="videoModal" class="modal">
+  <div class="modal-top">
+    <button class="pill-btn" onclick="closeVideo()">← Harita</button>
+    <div class="modal-actions">
+      <button class="pill-btn" onclick="toggleFs()" title="Tam ekran">⛶ Tam Ekran</button>
+    </div>
+  </div>
+  <div class="stage">
+    <div id="videoStage" class="ken-burns" style="position:absolute;inset:0"></div>
+    <div class="video-sub">
+      <p id="videoMeta" class="meta">Antalya, Türkiye</p>
+      <p id="videoDe" class="de">...</p>
+      <p id="videoTr" class="tr">...</p>
+    </div>
+    <div class="control">
+      <button id="videoPlayBtn" class="pill-btn" onclick="toggleVideoPlay()">⏸ Pause</button>
+      <button class="pill-btn" onclick="restartVideo()">↺ Replay</button>
+      <input id="videoScrubber" type="range" min="0" max="100" value="0" disabled />
+      <span id="videoTime" class="time">00:00 / 00:30</span>
+      <button id="subBtn" class="pill-btn" onclick="toggleTurkishSubs()">Altyazı</button>
+    </div>
+  </div>
+</div>
+
+<!-- KITCHEN -->
+<div id="kitchenModal" class="modal">
+  <div class="modal-top">
+    <div class="title">
+      <h2 id="kitchenTitle">Topçu Kebap</h2>
+      <p>"Lass uns in die Küche gehen!" • Hadi mutfağa geçelim!</p>
+    </div>
+    <div class="modal-actions">
+      <span id="kitchenBadge" class="badge">Soru 1 / 3</span>
+      <button class="pill-btn" onclick="toggleFs()" title="Tam ekran">⛶</button>
+      <button class="pill-btn" onclick="closeKitchen()" title="Kapat">✕</button>
+    </div>
+  </div>
+  <div class="stage" id="kitchenStage"></div>
+  <div class="question-bar">
+    <p id="kitchenQuestion" class="q">Soru yükleniyor...</p>
+    <div id="kitchenOptions" class="options"></div>
+  </div>
+</div>
+
+<!-- ARCHERY -->
+<div id="archeryModal" class="modal">
+  <div class="modal-top">
+    <div class="title">
+      <h2 id="archeryTitle">Hadrian Kapısı</h2>
+      <p>Okun görüşünden bakıyorsun • Doğru balonu seç, 3. soruda tam 12'den vur!</p>
+    </div>
+    <div class="modal-actions">
+      <span id="archeryBadge" class="badge">Soru 1 / 3</span>
+      <button class="pill-btn" onclick="toggleFs()" title="Tam ekran">⛶</button>
+      <button class="pill-btn" onclick="closeArchery()" title="Kapat">✕</button>
+    </div>
+  </div>
+  <div class="stage" id="archeryStage">
+    <div id="archeryWrap" style="position:absolute;inset:0">
+      <div id="archeryBg" style="position:absolute;inset:0"></div>
+    </div>
+    <div class="hint">Doğru cevabın olduğu balona tıkla</div>
+    <div id="archeryOverlayFail" class="overlay">
+      <div class="card">
+        <h3 style="color:var(--red)">Ok Ağırlaşıp Yere Düştü!</h3>
+        <p>Yanlış balonu seçtiğin için ok irtifa kaybedip yere çakıldı. Videoyu tekrar izleyebilir veya yeniden deneyebilirsin.</p>
+        <div class="row">
+          <button class="btn btn-ghost" onclick="replayFrom('archery')">Videoyu Tekrar İzle</button>
+          <button class="btn btn-primary" onclick="retryArchery()">Tekrar Dene</button>
+        </div>
+      </div>
+    </div>
+    <div id="archeryOverlayWin" class="overlay">
+      <div class="card">
+        <div style="font-size:40px">🎯</div>
+        <h3 style="color:var(--green)">Tam 12'den Vurdun!</h3>
+        <p>3 soruyu da doğru bildin ve bu mekânı tamamladın.</p>
+        <button class="btn btn-primary" onclick="closeArchery()">Haritaya Dön</button>
+      </div>
+    </div>
+  </div>
+  <div class="question-bar">
+    <p class="kicker">Balonları Vur</p>
+    <p id="archeryQuestion" class="q">Soru yükleniyor...</p>
+  </div>
+</div>
+
+<script>
+// =========================================================
+// 1. LOCATIONS (texts, questions and answers kept verbatim)
+// =========================================================
+const LOCATIONS = [
+  {
+    id: 'topcu', num: 1, name: 'Topçu Kebap', type: 'restaurant', theme: 'restaurant_warm', x: 455, y: 345,
+    de: "Das Restaurant Topçu Kebap ist sehr bekannt in Antalya. Es gibt das Lokal schon seit dem Jahr 1885. Die Familie kocht dort seit vielen Jahren nach alten Rezepten. Besonders beliebt sind Döner, Köfte und Piyaz. Zum Nachtisch essen viele Gäste Kürbisdessert. Das Essen schmeckt lecker und die Atmosphäre ist freundlich. Viele Menschen gehen dort mittags oder abends essen.",
+    tr: "Topçu Kebap restoranı Antalya'da çok tanınır. Mekân 1885 yılından beri var. Aile orada uzun yıllardır eski tariflere göre yemek pişiriyor. Döner, köfte ve piyaz özellikle seviliyor. Tatlı olarak birçok misafir kabak tatlısı yiyor. Yemek lezzetli ve atmosfer samimi. Pek çok kişi oraya öğlen veya akşam yemeğe gidiyor.",
+    questions: [
+      { q: "Seit welchem Jahr gibt es das Restaurant Topçu Kebap?", options: ["1885", "1937", "1901"], correct: 0 },
+      { q: "Welche Speisen sind dort besonders beliebt?", options: ["Pizza und Pasta", "Döner, Köfte und Piyaz", "Fisch und Salat"], correct: 1 },
+      { q: "Was essen viele Gäste zum Nachtisch?", options: ["Apfelkuchen", "Eis", "Kürbisdessert"], correct: 2 }
+    ]
+  },
+  {
+    id: 'mehmet7', num: 2, name: '7 Mehmet Restaurant', type: 'restaurant', theme: 'restaurant_sea', x: 265, y: 355,
+    de: "Das Restaurant 7 Mehmet liegt im Atatürk-Kulturpark und hat einen schönen Blick auf das Meer. Es wurde im Jahr 1937 gegründet und ist ein echtes Symbol für Antalya. Auf der Speisekarte stehen traditionelle Gerichte wie Lammfleisch, Reis und viele kalte Vorspeisen. Das Kürbisdessert mit Tahini ist besonders berühmt. Ein Besuch dort ist ein tolles Erlebnis für Feinschmecker.",
+    tr: "7 Mehmet restoranı Atatürk Kültür Parkı'nda yer alır ve güzel bir deniz manzarasına sahiptir. 1937 yılında kurulmuştur ve Antalya için gerçek bir semboldür. Menüde kuzu eti, pilav ve pek çok soğuk meze gibi geleneksel yemekler bulunur. Tahinli kabak tatlısı özellikle ünlüdür. Orada yemek yemek gurmeler için harika bir deneyimdir.",
+    questions: [
+      { q: "Wo liegt das Restaurant 7 Mehmet?", options: ["Im Atatürk-Kulturpark", "In einer Höhle", "Auf einem Berg"], correct: 0 },
+      { q: "Wann wurde das Restaurant 7 Mehmet gegründet?", options: ["1885", "1937", "1898"], correct: 1 },
+      { q: "Was ist beim Kürbisdessert besonders berühmt?", options: ["Mit Schokolade", "Mit Honig", "Mit Tahini"], correct: 2 }
+    ]
+  },
+  {
+    id: 'hadrian', num: 3, name: 'Hadrian Kapısı', type: 'place', theme: 'hadrian', x: 560, y: 295,
+    de: "Das Hadrianstor ist ein sehr altes Tor in Antalya. Die Römer haben es im Jahr 130 zu Ehren von Kaiser Hadrian gebaut. Das Tor steht im Zentrum der Stadt, am Eingang von Kaleiçi. Es hat drei große Bögen aus weißem Marmor. Viele Touristen und Einheimische machen dort Fotos. Der Eintritt ist kostenlos und man kann das Tor zu jeder Tageszeit besuchen.",
+    tr: "Hadrian Kapısı, Antalya'da çok eski bir kapıdır. Romalılar onu 130 yılında İmparator Hadrianus onuruna inşa etmiştir. Kapı şehir merkezinde, Kaleiçi'nin girişinde yer alır. Beyaz mermerden yapılmış üç büyük kemeri vardır. Pek çok turist ve yerli halk orada fotoğraf çeker. Giriş ücretsizdir ve kapı günün her saatinde ziyaret edilebilir.",
+    questions: [
+      { q: "In welchem Jahr haben die Römer das Tor gebaut?", options: ["Im Jahr 130", "Im Jahr 1901", "Im Jahr 1898"], correct: 0 },
+      { q: "Wie viele große Bögen aus weißem Marmor hat es?", options: ["Zwei Bögen", "Drei Bögen", "Fünf Bögen"], correct: 1 },
+      { q: "Wie viel kostet der Eintritt am Hadrianstor?", options: ["10 Euro", "20 Euro", "Kostenlos"], correct: 2 }
+    ]
+  },
+  {
+    id: 'hidirlik', num: 4, name: 'Hıdırlık Kulesi', type: 'place', theme: 'hidirlik', x: 530, y: 400,
+    de: "Der Hıdırlık-Turm steht am Rand von Kaleiçi, direkt über den Klippen. Die Römer bauten diesen runden Steinturm im zweiten Jahrhundert. Früher diente der Turm als Leuchtturm oder als Wachturm für den Hafen. Heute kommen die Besucher wegen der wunderschönen Aussicht auf das Meer und die Berge. Besonders bei Sonnenuntergang ist der Ort sehr romantisch.",
+    tr: "Hıdırlık Kulesi, Kaleiçi'nin kenarında, doğrudan falezlerin üzerinde durur. Romalılar bu yuvarlak taş kuleyi ikinci yüzyılda inşa etmiştir. Eskiden kule liman için deniz feneri veya gözetleme kulesi olarak hizmet veriyordu. Bugün ziyaretçiler muhteşem deniz ve dağ manzarası için buraya gelir. Özellikle gün batımında burası çok romantiktir.",
+    questions: [
+      { q: "Wo steht der Hıdırlık-Turm genau?", options: ["Direkt über den Klippen", "Im Wald", "In der Wüste"], correct: 0 },
+      { q: "Wozu diente der Turm früher für den Hafen?", options: ["Als Schule", "Als Leucht- oder Wachturm", "Als Restaurant"], correct: 1 },
+      { q: "Wann ist der Ort besonders romantisch?", options: ["Mittags", "Am Morgen", "Bei Sonnenuntergang"], correct: 2 }
+    ]
+  },
+  {
+    id: 'yivli', num: 5, name: 'Yivli Minare Cami', type: 'place', theme: 'yivli', x: 415, y: 285,
+    de: "Die Yivli-Minare-Moschee ist das bekannteste Wahrzeichen im Zentrum von Antalya. Ein seldschukischer Sultan ließ das rote Backsteinminarett im 13. Jahrhundert bauen. Das Minarett ist 38 Meter hoch und hat eine besondere gerillte Form. Rund um die Moschee gibt es noch andere historische Gebäude und einen ruhigen Garten. Man kann diesen Ort bequem zu Fuß erreichen.",
+    tr: "Yivli Minare Camii, Antalya merkezindeki en bilinen simgedir. Selçuklu sultanı kırmızı tuğlalı minareyi 13. yüzyılda yaptırmıştır. Minare 38 metre yüksekliğindedir ve özel yivli (oluklu) bir şekle sahiptir. Caminin çevresinde başka tarihi yapılar ve sakin bir bahçe daha vardır. Bu yere yürüyerek kolayca ulaşılabilir.",
+    questions: [
+      { q: "Wie hoch ist das Yivli-Minarett?", options: ["38 Meter hoch", "15 Meter hoch", "80 Meter hoch"], correct: 0 },
+      { q: "Wer ließ das rote Backsteinminarett bauen?", options: ["Kaiser Hadrian", "Ein seldschukischer Sultan", "Alexander der Große"], correct: 1 },
+      { q: "Welche besondere Form hat das Minarett?", options: ["Eine flache Form", "Eine viereckige Form", "Eine gerillte Form"], correct: 2 }
+    ]
+  },
+  {
+    id: 'saatkulesi', num: 6, name: 'Antalya Saat Kulesi', type: 'place', theme: 'saatkulesi', x: 495, y: 268,
+    de: "Der Uhrturm von Antalya steht auf dem Kalekapısı-Platz im Herzen der Stadt. Er wurde im Jahr 1901 aus rauen Steinen erbaut. Der Turm ist ein beliebter Treffpunkt für Einheimische und Reisende. In der Nähe befinden sich viele Geschäfte, Cafés und die alte Straßenbahn. Abends ist der Platz immer sehr lebendig und voll.",
+    tr: "Antalya Saat Kulesi, şehrin kalbindeki Kalekapısı Meydanı'nda yer alır. 1901 yılında kaba yontma taşlardan inşa edilmiştir. Kule, yerli halk ve gezginler için sevilen bir buluşma noktasıdır. Yakınında pek çok dükkân, kafe ve eski tramvay bulunur. Akşamları meydan her zaman çok canlı ve kalabalıktır.",
+    questions: [
+      { q: "In welchem Jahr wurde der Uhrturm erbaut?", options: ["1901", "130", "1937"], correct: 0 },
+      { q: "Auf welchem Platz steht der Uhrturm?", options: ["Auf dem Hafen-Platz", "Auf dem Kalekapısı-Platz", "Auf dem Park-Platz"], correct: 1 },
+      { q: "Was fährt in der Nähe des Uhrturms?", options: ["Ein Zug", "Ein Schiff", "Die alte Straßenbahn"], correct: 2 }
+    ]
+  },
+  {
+    id: 'perge', num: 7, name: 'Perge Örenyeri', type: 'place', theme: 'perge', x: 830, y: 292,
+    de: "Die antike Stadt Perge liegt etwa 18 Kilometer östlich von Antalya. Sie war in der Antike eine sehr reiche und wichtige Stadt. Besucher können dort heute noch ein großes Stadion, alte Bäder und eine lange Straße mit Säulen sehen. Die Ruinen sind sehr gut erhalten. Im Sommer sollte man unbedingt einen Hut und Wasser mitnehmen, weil es dort wenig Schatten gibt.",
+    tr: "Perge antik kenti Antalya'nın yaklaşık 18 kilometre doğusunda yer alır. Antik çağda çok zengin ve önemli bir şehirdi. Ziyaretçiler bugün orada hâlâ büyük bir stadyum, eski hamamlar ve sütunlu uzun bir cadde görebilir. Kalıntılar çok iyi korunmuştur. Yazın az gölge olduğu için mutlaka şapka ve su götürmek gerekir.",
+    questions: [
+      { q: "Wie weit liegt Perge östlich von Antalya?", options: ["18 Kilometer", "5 Kilometer", "100 Kilometer"], correct: 0 },
+      { q: "Was kann man in Perge heute noch sehen?", options: ["Eine Straßenbahn", "Ein Stadion und alte Bäder", "Einen Wasserfall"], correct: 1 },
+      { q: "Was sollte man im Sommer mitnehmen?", options: ["Einen Mantel", "Regenschirm", "Hut und Wasser"], correct: 2 }
+    ]
+  },
+  {
+    id: 'termessos', num: 8, name: 'Termessos Antik Kenti', type: 'place', theme: 'termessos', x: 210, y: 195,
+    de: "Termessos liegt hoch oben in den Bergen, mitten in einem Nationalpark. Sogar Alexander der Große konnte diese Stadt damals nicht erobern. Der Weg nach oben ist steil, aber die Natur ist wunderschön. Das antike Theater liegt direkt am Abhang und bietet einen fantastischen Blick auf die Berge. Man braucht feste Schuhe für den Ausflug.",
+    tr: "Termessos, bir milli parkın ortasında, dağların yükseklerinde yer alır. Büyük İskender bile o zamanlar bu şehri fethedememiştir. Yukarı çıkan yol diktir ama doğa muhteşemdir. Antik tiyatro tam yamacın kenarında yer alır ve harika bir dağ manzarası sunar. Gezi için sağlam ayakkabılara ihtiyaç vardır.",
+    questions: [
+      { q: "Wer konnte Termessos damals nicht erobern?", options: ["Alexander der Große", "Kaiser Hadrian", "Ein Sultan"], correct: 0 },
+      { q: "Was braucht man für den Ausflug nach Termessos?", options: ["Badeschuhe", "Feste Schuhe", "Einen Hut"], correct: 1 },
+      { q: "Wo liegt Termessos?", options: ["Direkt am Strand", "Im Stadtzentrum", "Hoch in den Bergen"], correct: 2 }
+    ]
+  },
+  {
+    id: 'aspendos', num: 9, name: 'Aspendos Tiyatrosu', type: 'place', theme: 'aspendos', x: 1005, y: 325,
+    de: "Das Theater von Aspendos liegt östlich von Antalya in der Nähe von Serik. Es stammt aus der Römerzeit und ist eines der am besten erhaltenen Theater der Welt. Bis zu 15.000 Zuschauer hatten hier Platz. Die Akustik im Theater ist auch heute noch unglaublich gut. Im Sommer finden dort oft berühmte Konzerte und Opernfestivals statt.",
+    tr: "Aspendos Tiyatrosu, Antalya'nın doğusunda, Serik yakınlarında bulunur. Roma döneminden kalmadır ve dünyanın en iyi korunmuş tiyatrolarından biridir. Burada 15.000'e kadar izleyici yer alabiliyordu. Tiyatrodaki akustik bugün bile inanılmaz derecede iyidir. Yaz aylarında orada sık sık ünlü konserler ve opera festivalleri düzenlenir.",
+    questions: [
+      { q: "Wie viele Zuschauer hatten in Aspendos Platz?", options: ["Bis zu 15.000", "Bis zu 500", "Bis zu 2.000"], correct: 0 },
+      { q: "Was ist im Theater von Aspendos unglaublich gut?", options: ["Das Essen", "Die Akustik", "Die Straßenbahn"], correct: 1 },
+      { q: "Was findet dort im Sommer oft statt?", options: ["Fußballspiele", "Schulunterricht", "Konzerte und Opernfestivals"], correct: 2 }
+    ]
+  },
+  {
+    id: 'karain', num: 10, name: 'Karain Mağarası', type: 'place', theme: 'karain', x: 120, y: 292,
+    de: "Die Karain-Höhle ist eine der ältesten bewohnten Höhlen in der Türkei. Sie liegt etwa 30 Kilometer nordwestlich von Antalya an einem Berghang. Schon vor tausenden Jahren lebten hier Menschen in der Steinzeit. Um den Eingang zu erreichen, muss man viele Treppen steigen. Drinnen gibt es große Räume und eine tolle Aussicht auf die Ebene.",
+    tr: "Karain Mağarası, Türkiye'de insanların yaşadığı en eski mağaralardan biridir. Antalya'nın yaklaşık 30 kilometre kuzeybatısında bir dağ yamacında yer alır. Binlerce yıl önce taş devrinde bile burada insanlar yaşıyordu. Girişe ulaşmak için çok sayıda merdiven çıkmak gerekir. İçeride büyük odalar ve ovaya bakan harika bir manzara vardır.",
+    questions: [
+      { q: "Wann lebten schon Menschen in der Karain-Höhle?", options: ["In der Steinzeit", "Im Jahr 1901", "Im Jahr 1898"], correct: 0 },
+      { q: "Was muss man tun, um den Eingang zu erreichen?", options: ["Schwimmen", "Viele Treppen steigen", "Mit dem Zug fahren"], correct: 1 },
+      { q: "Wie weit liegt die Höhle nordwestlich von Antalya?", options: ["5 Kilometer", "18 Kilometer", "30 Kilometer"], correct: 2 }
+    ]
+  },
+  {
+    id: 'duden', num: 11, name: 'Düden Şelalesi', type: 'place', theme: 'duden', x: 745, y: 392,
+    de: "Die Düden-Wasserfälle sind ein wunderschönes Naturwunder in Antalya. Es gibt zwei Teile: den oberen und den unteren Wasserfall. Am oberen Wasserfall kann man durch eine Höhle hinter dem Wasser spazieren. Der Park ist sehr grün, kühl und perfekt für ein Picknick im Sommer. Am unteren Wasserfall stürzt das Wasser aus 40 Metern Höhe direkt ins Meer. Viele Besucher machen dort schöne Fotos und genießen die frische Luft.",
+    tr: "Düden Şelaleleri, Antalya'da muhteşem bir doğa harikasıdır. İki bölümü vardır: Yukarı ve Aşağı Düden Şelalesi. Yukarı şelalede suyun arkasındaki bir mağaranın içinden yürüyebilirsiniz. Park çok yeşildir, serindir ve yazın piknik yapmak için mükemmeldir. Aşağı şelalede ise su 40 metre yükseklikten doğrudan denize dökülür. Pek çok ziyaretçi orada güzel fotoğraflar çeker ve temiz havanın tadını çıkarır.",
+    questions: [
+      { q: "Aus welcher Höhe stürzt das Wasser ins Meer?", options: ["40 Meter", "10 Meter", "100 Meter"], correct: 0 },
+      { q: "Wie viele Teile haben die Düden-Wasserfälle?", options: ["Drei Teile", "Zwei Teile", "Vier Teile"], correct: 1 },
+      { q: "Wo kann man am oberen Wasserfall spazieren?", options: ["Auf einem Turm", "In einem Stadion", "In einer Höhle hinter dem Wasser"], correct: 2 }
+    ]
+  },
+  {
+    id: 'lise', num: 12, name: 'Antalya Lisesi', type: 'place', theme: 'lise', x: 642, y: 345,
+    de: "Das Antalya-Gymnasium ist die älteste Schule in Antalya und ein wichtiges historisches Gebäude. Es wurde im Jahr 1898 gegründet und steht direkt im Stadtzentrum. Die Schule besteht aus zwei schönen, alten Steinhäusern mit einem großen Garten. Viele bekannte Schriftsteller, Ärzte und Politiker haben hier gelernt. Im Gebäude gibt es auch ein kleines Museum über die Geschichte der Schule und der Republik. Auch heute noch gehen hier viele Schüler jeden Tag zum Unterricht.",
+    tr: "Antalya Lisesi, Antalya'daki en eski okuldur ve önemli bir tarihi yapıdır. 1898 yılında kurulmuştur ve tam şehir merkezinde yer alır. Okul, büyük bir bahçesi olan iki güzel eski taş konaktan oluşur. Pek çok tanınmış yazar, doktor ve siyasetçi burada eğitim görmüştür. Binada ayrıca okulun ve Cumhuriyet'in tarihiyle ilgili küçük bir müze de bulunmaktadır. Bugün bile pek çok öğrenci her gün buraya ders görmeye gelmektedir.",
+    questions: [
+      { q: "In welchem Jahr wurde das Antalya-Gymnasium gegründet?", options: ["1898", "1885", "1937"], correct: 0 },
+      { q: "Aus wie vielen alten Steinhäusern besteht die Schule?", options: ["Aus einem Haus", "Aus zwei Steinhäusern", "Aus fünf Häusern"], correct: 1 },
+      { q: "Was gibt es im Gebäude über die Republik?", options: ["Ein Restaurant", "Einen Hafen", "Ein kleines Museum"], correct: 2 }
+    ]
+  }
+];
+
+// =========================================================
+// 2. STATE & SOUND
+// =========================================================
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const completedIds = new Set();
+let isMuted = false;
+let showTurkish = true;
+let currentLoc = null;
+
+let videoPlaying = false, videoIdx = 0, sentDe = [], sentTr = [];
+let fallbackTimer = null, progressTimer = null, videoElapsed = 0, videoTotal = 28;
+let kitchenQ = 0, kitchenBusy = false, archeryQ = 0, archeryBusy = false;
+
+let audioCtx = null, germanVoice = null;
+
+function unlockAudio() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch (e) {}
+}
+function pickVoice() {
+  if (!('speechSynthesis' in window)) return;
+  const v = window.speechSynthesis.getVoices();
+  germanVoice = v.find(x => x.lang && x.lang.toLowerCase() === 'de-de') || v.find(x => x.lang && x.lang.toLowerCase().startsWith('de')) || null;
+}
+if ('speechSynthesis' in window) { window.speechSynthesis.onvoiceschanged = pickVoice; pickVoice(); }
+document.addEventListener('click', unlockAudio, { passive: true });
+document.addEventListener('touchstart', unlockAudio, { passive: true });
+
+function tone(freq, type = 'sine', dur = 0.16, vol = 0.18, slideTo = null, delay = 0) {
+  if (isMuted) return;
+  try {
+    unlockAudio();
+    const t0 = audioCtx.currentTime + delay;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t0);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    g.gain.setValueAtTime(vol, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t0); o.stop(t0 + dur);
+  } catch (e) {}
+}
+function sizzle() {
+  if (isMuted) return;
+  try {
+    unlockAudio();
+    const n = audioCtx.sampleRate * 0.3;
+    const buf = audioCtx.createBuffer(1, n, audioCtx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * 0.22;
+    const src = audioCtx.createBufferSource(); src.buffer = buf;
+    const f = audioCtx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 3000;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.18, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+    src.connect(f); f.connect(g); g.connect(audioCtx.destination); src.start();
+  } catch (e) {}
+}
+const sfxClick = () => tone(520, 'sine', 0.06, 0.1);
+const sfxCorrect = () => { sizzle(); tone(523.25, 'triangle', 0.14, 0.2); tone(659.25, 'triangle', 0.14, 0.2, null, 0.1); tone(783.99, 'triangle', 0.26, 0.22, null, 0.2); };
+const sfxBurnt = () => { tone(170, 'sawtooth', 0.35, 0.2, 85); tone(125, 'sawtooth', 0.42, 0.18, 60, 0.17); };
+const sfxTwang = () => tone(230, 'triangle', 0.22, 0.16, 110);
+const sfxPop = () => tone(680, 'sine', 0.09, 0.26, 190);
+const sfxThud = () => { tone(460, 'sine', 0.34, 0.14, 110); tone(105, 'triangle', 0.28, 0.3, 42, 0.33); tone(68, 'sine', 0.22, 0.28, 34, 0.33); };
+const sfxFanfare = () => [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => tone(n, 'triangle', 0.28, 0.22, null, i * 0.115));
+
+function toggleMute() {
+  isMuted = !isMuted;
+  document.getElementById('muteBtn').textContent = isMuted ? '🔇' : '🔊';
+  if (isMuted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
+function speakDe(text, onDone) {
+  clearTimeout(fallbackTimer);
+  const estMs = Math.max(2600, Math.min(8200, text.length * 68));
+  let done = false;
+  const finish = () => { if (done) return; done = true; clearTimeout(fallbackTimer); if (onDone) onDone(); };
+  fallbackTimer = setTimeout(finish, estMs + 1400);
+  if (isMuted || !('speechSynthesis' in window)) { clearTimeout(fallbackTimer); fallbackTimer = setTimeout(finish, estMs); return; }
+  try {
+    window.speechSynthesis.cancel();
+    pickVoice();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'de-DE'; u.rate = 0.92; u.pitch = 1.0;
+    if (germanVoice) u.voice = germanVoice;
+    u.onend = () => setTimeout(finish, 350);
+    u.onerror = () => { clearTimeout(fallbackTimer); fallbackTimer = setTimeout(finish, estMs); };
+    window.speechSynthesis.speak(u);
+  } catch (e) { clearTimeout(fallbackTimer); fallbackTimer = setTimeout(finish, estMs); }
+}
+
+function toggleFs() {
+  try {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+  } catch (e) {}
+}
+
+// =========================================================
+// 3. MAP
+// =========================================================
+function el(name, attrs = {}) {
+  const n = document.createElementNS(SVG_NS, name);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  return n;
+}
+
+function renderMap() {
+  const layer = document.getElementById('mapPinsLayer');
+  layer.innerHTML = '';
+  LOCATIONS.forEach(loc => {
+    const done = completedIds.has(loc.id);
+    const color = done ? '#2E8B6A' : (loc.type === 'restaurant' ? '#E8803A' : '#1B6B8A');
+    const short = loc.name.length > 18 ? loc.name.slice(0, 16) + '…' : loc.name;
+    const w = Math.max(84, short.length * 7 + 20);
+    const g = el('g', { class: 'map-pin', tabindex: 0, role: 'button', 'aria-label': loc.name });
+    g.onclick = () => { sfxClick(); unlockAudio(); openVideo(loc); };
+    g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sfxClick(); openVideo(loc); } };
+    const { x, y } = loc;
+    g.innerHTML = `
+      ${done ? '' : `<circle class="pin-ring" cx="${x}" cy="${y}" r="18" fill="${color}"/>`}
+      <g filter="url(#pinShadow)">
+        <path d="M ${x} ${y + 4} C ${x - 16} ${y - 12}, ${x - 18} ${y - 34}, ${x} ${y - 34} C ${x + 18} ${y - 34}, ${x + 16} ${y - 12}, ${x} ${y + 4} Z" fill="${color}" stroke="#FFFBF3" stroke-width="2.5"/>
+        <text x="${x}" y="${y - 15}" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#FFFBF3">${done ? '✓' : loc.num}</text>
+      </g>
+      <rect x="${x - w / 2}" y="${y + 9}" width="${w}" height="21" rx="10.5" fill="#FFFBF3" stroke="${color}" stroke-width="1.3"/>
+      <text x="${x}" y="${y + 23}" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#12384A">${short}</text>`;
+    layer.appendChild(g);
+  });
+  document.getElementById('progressText').textContent = `${completedIds.size} / ${LOCATIONS.length} Tamamlandı`;
+  document.getElementById('progressFill').style.width = `${(completedIds.size / LOCATIONS.length) * 100}%`;
+}
+
+// =========================================================
+// 4. SCENES (sky, landmark, sea) per location
+// =========================================================
+const arch = (x, w, t, b, f) => `<path d="M${x} ${b}V${t + w / 2}A${w / 2} ${w / 2} 0 0 1 ${x + w} ${t + w / 2}V${b}Z" fill="${f}"/>`;
+
+function sky(top, bottom, sun, sunGlow = '#FFF3D6') {
+  return `
+    <defs><linearGradient id="sk${top.slice(1)}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${top}"/><stop offset="100%" stop-color="${bottom}"/></linearGradient></defs>
+    <rect width="960" height="540" fill="url(#sk${top.slice(1)})"/>
+    <circle class="sun-glow" cx="720" cy="130" r="86" fill="${sunGlow}" opacity=".5"/>
+    <circle cx="720" cy="130" r="42" fill="${sun}"/>
+    <g fill="#FFFFFF" opacity=".85">
+      <g class="cloud"><ellipse cx="180" cy="110" rx="70" ry="18"/><ellipse cx="220" cy="98" rx="40" ry="20"/></g>
+      <g class="cloud b"><ellipse cx="520" cy="68" rx="90" ry="16"/><ellipse cx="560" cy="54" rx="46" ry="18"/></g>
+    </g>`;
+}
+function ground(c, y = 390) { return `<rect x="0" y="${y}" width="960" height="${540 - y}" fill="${c}"/>`; }
+function seaBand(c, y = 380) { return `<rect x="0" y="${y}" width="960" height="${540 - y}" fill="${c}"/><path class="scene-wave" d="M0 ${y + 14} Q 60 ${y + 4} 120 ${y + 14} T 240 ${y + 14} T 360 ${y + 14} T 480 ${y + 14} T 600 ${y + 14} T 720 ${y + 14} T 840 ${y + 14} T 960 ${y + 14}" fill="none" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="3"/>`; }
+
+const LANDMARKS = {
+  hadrian: () => ground('#D9B78A', 400) + `
+    <rect x="165" y="250" width="630" height="150" fill="#F4EBDD" stroke="#B8A389" stroke-width="3"/>
+    <rect x="250" y="210" width="460" height="40" fill="#EFE3CF"/>
+    ${arch(230, 130, 270, 400, '#2B1D14')}${arch(400, 160, 210, 400, '#2B1D14')}${arch(600, 130, 270, 400, '#2B1D14')}`,
+  yivli: () => ground('#C9B08A', 420) + `
+    <rect x="300" y="380" width="260" height="40" fill="#D8C2A0"/>
+    <ellipse cx="430" cy="380" rx="120" ry="26" fill="#A7B8BF"/>
+    <rect x="455" y="120" width="54" height="270" fill="#B5543A"/>
+    ${[462, 472, 482, 492, 502].map(x => `<line x1="${x}" y1="130" x2="${x}" y2="390" stroke="#8A3B28" stroke-width="2"/>`).join('')}
+    <polygon points="450,120 482,40 514,120" fill="#4A5A66"/>`,
+  hidirlik: () => seaBand('#2F7FA0', 380) + ground('#B68D62', 420) + `
+    <polygon points="0,540 0,360 420,330 500,540" fill="#7D6249"/>
+    <rect x="400" y="270" width="130" height="170" rx="6" fill="#D6BB96" stroke="#7D6249" stroke-width="3"/>
+    <polygon points="390,270 465,190 540,270" fill="#B0643E"/>
+    <rect x="410" y="300" width="22" height="30" fill="#5A4230"/><rect x="480" y="300" width="22" height="30" fill="#5A4230"/>`,
+  saatkulesi: () => ground('#C9B08A', 420) + `
+    <rect x="410" y="250" width="140" height="170" fill="#B99A74" stroke="#7A6247" stroke-width="3"/>
+    <rect x="425" y="160" width="110" height="90" fill="#C9AC85" stroke="#7A6247" stroke-width="3"/>
+    <polygon points="415,160 480,100 545,160" fill="#B0643E"/>
+    <circle cx="480" cy="205" r="26" fill="#FFFBF3" stroke="#12384A" stroke-width="3"/>
+    <line x1="480" y1="205" x2="480" y2="189" stroke="#12384A" stroke-width="3"/>
+    <line x1="480" y1="205" x2="494" y2="205" stroke="#12384A" stroke-width="2.5"/>`,
+  perge: () => ground('#C9A877', 420) + `
+    <path d="M 60 420 Q 480 180 900 420" fill="none" stroke="#B8926A" stroke-width="16" opacity=".7"/>
+    <rect x="120" y="330" width="720" height="18" fill="#EFE3CF"/>
+    ${[150, 230, 310, 620, 700, 780].map(x => `<rect x="${x}" y="200" width="26" height="130" fill="#F4EBDD" stroke="#9A7C5A" stroke-width="2"/>`).join('')}
+    <rect x="120" y="190" width="720" height="14" fill="#E2D0B2"/>`,
+  termessos: () => ground('#8A9A6C', 410) + `
+    <polygon points="0,540 0,300 240,140 480,330 720,110 960,300 960,540" fill="#6E7D5A"/>
+    <path d="M 250 350 Q 480 470 710 350 L 710 370 Q 480 490 250 370 Z" fill="#E4CFA8"/>
+    <path d="M 290 350 Q 480 440 670 350" fill="none" stroke="#C5AA80" stroke-width="10"/>`,
+  aspendos: () => ground('#C9A877', 420) + `
+    <path d="M 130 410 Q 480 110 830 410 Z" fill="#E1CBA7" stroke="#8C6E4C" stroke-width="4"/>
+    <path d="M 200 410 Q 480 190 760 410" fill="none" stroke="#B89B74" stroke-width="10"/>
+    <path d="M 260 410 Q 480 240 700 410" fill="none" stroke="#9C8061" stroke-width="8"/>
+    <ellipse cx="480" cy="410" rx="95" ry="14" fill="#8C6E4C"/>`,
+  karain: () => ground('#7E6C57', 410) + `
+    <polygon points="0,540 0,190 330,90 620,180 960,130 960,540" fill="#6B5B4D"/>
+    <path d="M 380 360 Q 480 230 580 360 Z" fill="#1F1813"/>
+    <rect x="410" y="360" width="140" height="14" fill="#9C8A78"/>
+    <rect x="390" y="384" width="180" height="14" fill="#8A7866"/>`,
+  duden: () => ground('#4E8A4D', 400) + `
+    <rect x="0" y="150" width="310" height="260" fill="#7A6A4E"/>
+    <rect x="650" y="150" width="310" height="260" fill="#7A6A4E"/>
+    <rect x="390" y="150" width="90" height="250" fill="#CFEFF4" opacity=".95"/>
+    <rect x="390" y="150" width="90" height="250" fill="#FFFFFF" opacity=".25"/>
+    <ellipse cx="435" cy="410" rx="160" ry="30" fill="#7FD1DF"/>
+    <rect x="0" y="400" width="960" height="140" fill="#3B7A8C" opacity=".4"/>`,
+  lise: () => ground('#6E8A5A', 410) + `
+    <rect x="150" y="200" width="290" height="210" fill="#D08E7C" stroke="#5E352A" stroke-width="3"/>
+    <rect x="520" y="200" width="290" height="210" fill="#D08E7C" stroke="#5E352A" stroke-width="3"/>
+    ${[190, 260, 330].map(x => `<rect x="${x}" y="235" width="34" height="56" fill="#FFFBF3"/>`).join('')}
+    ${[560, 630, 700].map(x => `<rect x="${x}" y="235" width="34" height="56" fill="#FFFBF3"/>`).join('')}
+    <rect x="440" y="250" width="60" height="160" fill="#B57768"/>`,
+  restaurant_warm: () => `
+    <rect width="960" height="540" fill="#2A170E"/>
+    <radialGradient id="rwG" cx="50%" cy="55%" r="60%"><stop offset="0%" stop-color="#F0A060" stop-opacity=".55"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <rect width="960" height="540" fill="url(#rwG)"/>
+    ${[160, 800].map(x => `<line x1="${x}" y1="0" x2="${x}" y2="120" stroke="#6B4A34" stroke-width="3"/><circle cx="${x}" cy="150" r="24" fill="#FFD28A" opacity=".9"/><circle cx="${x}" cy="150" r="60" fill="#FFB36B" opacity=".18"/>`).join('')}
+    <ellipse cx="480" cy="400" rx="300" ry="54" fill="#6B3A20"/>
+    <ellipse cx="480" cy="388" rx="260" ry="40" fill="#F4E7D3"/>
+    <ellipse cx="480" cy="388" rx="190" ry="26" fill="#C77A42"/>`,
+  restaurant_sea: () => sky('#1B6B8A', '#F6C58A', '#FFE7A8') + seaBand('#2F7FA0', 360) + `
+    <rect x="60" y="300" width="840" height="30" fill="#4A3426"/>
+    ${Array.from({ length: 14 }, (_, i) => `<rect x="${70 + i * 60}" y="330" width="6" height="120" fill="#4A3426"/>`).join('')}
+    ${[220, 480, 740].map(x => `<circle cx="${x}" cy="300" r="14" fill="#FCE5B3"/><circle cx="${x}" cy="300" r="40" fill="#FCE5B3" opacity=".15"/>`).join('')}`
+};
+
+const SKIES = {
+  hadrian: ['#E9794A', '#FCD9A6', '#FFF1D0'],
+  yivli: ['#D9664A', '#F9C991', '#FFE2B0'],
+  hidirlik: ['#2E86AB', '#CFEFF2', '#FFF4D8'],
+  saatkulesi: ['#4A90B8', '#F5D9A8', '#FFF4D8'],
+  perge: ['#4FA3D1', '#FBE7C1', '#FFF8E6'],
+  termessos: ['#3A6E8F', '#E9C79A', '#FFF0C9'],
+  aspendos: ['#F08A4B', '#FFE3B3', '#FFF6DB'],
+  karain: ['#2B3A4A', '#D98E5F', '#FFD9A6'],
+  duden: ['#3FA7C4', '#D8F3F0', '#FFF8E0'],
+  lise: ['#5BA4CF', '#FFE8C2', '#FFF8E6']
+};
+
+const VIG = `<defs><radialGradient id="vigG" cx="50%" cy="50%" r="75%"><stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".45"/></radialGradient></defs><rect width="960" height="540" fill="url(#vigG)"/>`;
+const TOWN = ['hadrian', 'yivli', 'saatkulesi', 'perge', 'lise'];
+const SEA = ['hidirlik', 'duden', 'restaurant_sea'];
+
+function farHills() {
+  return `<path d="M-200 360 Q 40 260 230 330 T 560 300 T 900 320 T 1160 270 L1160 540 L-200 540 Z" fill="#3B5566" opacity=".28"/>
+          <path d="M-200 400 Q 120 330 300 380 T 680 360 T 1100 380 L1100 540 L-200 540 Z" fill="#3B5566" opacity=".22"/>`;
+}
+function nearFoliage() {
+  const cypress = (x, h, w) => `<path d="M${x} 540 Q ${x - w} ${540 - h * 0.55} ${x} ${540 - h} Q ${x + w} ${540 - h * 0.55} ${x} 540 Z" fill="#23402E"/>`;
+  return cypress(22, 260, 30) + cypress(78, 190, 22) + cypress(905, 250, 30) + cypress(850, 180, 22);
+}
+function birds() {
+  const b = (y, d, s) => `<g transform="translate(0,${y}) scale(${s})"><path class="bird" style="animation-delay:-${d}s" d="M0 0 q7 -7 14 0 q7 -7 14 0" fill="none" stroke="#3B2A1E" stroke-width="2.2" stroke-linecap="round"/></g>`;
+  return `<g>${b(120, 3, 1)}${b(150, 9, 1.3)}${b(95, 15, 0.8)}</g>`;
+}
+function rays() {
+  const rs = [0, 1, 2, 3, 4, 5, 6].map(i => {
+    const a = i * 0.9, c = a + 0.16;
+    return `<polygon points="720,130 ${720 + Math.cos(a) * 700},${130 + Math.sin(a) * 700} ${720 + Math.cos(c) * 700},${130 + Math.sin(c) * 700}" fill="#FFF6D6"/>`;
+  }).join('');
+  return `<g class="rays" opacity=".14">${rs}</g>`;
+}
+function walkers() {
+  const w = (x, y, d, s) => `<g class="walker" style="animation-delay:-${d}s"><circle cx="${x}" cy="${y - 30 * s}" r="${5 * s}" fill="#2D2016" opacity=".55"/><rect x="${x - 4 * s}" y="${y - 24 * s}" width="${8 * s}" height="${24 * s}" rx="${3 * s}" fill="#2D2016" opacity=".55"/></g>`;
+  return w(120, 470, 0, 1) + w(300, 490, 4, 1.2) + w(640, 478, 2, 1) + w(820, 500, 6, 1.3);
+}
+function glints() {
+  return Array.from({ length: 14 }, (_, i) => `<circle class="glint" cx="${40 + (i * 67) % 900}" cy="${405 + (i * 41) % 120}" r="2" fill="#FFFFFF" style="animation-delay:${(i * 0.3).toFixed(1)}s"/>`).join('');
+}
+function motes() {
+  return Array.from({ length: 12 }, (_, i) => `<circle class="mote" cx="${(i * 83) % 960}" cy="${(i * 131) % 420 + 40}" r="2.5" fill="#FFF6D6" style="animation-delay:${(i * 0.4).toFixed(1)}s"/>`).join('');
+}
+
+function buildScene(theme) {
+  if (theme.startsWith('restaurant')) {
+    return `<svg viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice"><g class="layer-far">${LANDMARKS[theme]()}</g>${motes()}${VIG}</svg>`;
+  }
+  const [top, bot, sun] = SKIES[theme];
+  return `<svg viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice">
+    ${sky(top, bot, sun)}${rays()}
+    <g class="layer-far">${farHills()}</g>
+    <g>${LANDMARKS[theme]()}</g>
+    <g class="layer-near">${nearFoliage()}</g>
+    ${TOWN.includes(theme) ? walkers() : ''}
+    ${SEA.includes(theme) ? glints() : ''}
+    ${birds()}${motes()}${VIG}</svg>`;
+}
+
+function kitchenFx() {
+  const embers = [[340, 300], [380, 290], [420, 305], [470, 292], [520, 300], [560, 288], [600, 304]]
+    .map(([x, y], i) => `<circle class="ember" cx="${x}" cy="${y}" r="${2.5 + (i % 3)}" fill="#FFD28A" style="animation-delay:${(i * 0.17).toFixed(2)}s"/>`).join('');
+  return `<svg viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">
+    <g transform="translate(790,150)"><g class="chef">
+      <ellipse cx="0" cy="118" rx="64" ry="62" fill="#FFFBF3"/>
+      <circle cx="0" cy="34" r="32" fill="#F1C9A5"/>
+      <ellipse cx="0" cy="-38" rx="38" ry="28" fill="#FFFBF3"/>
+      <rect x="-30" y="-14" width="60" height="22" rx="6" fill="#FFFBF3"/>
+      <circle cx="-11" cy="34" r="3" fill="#2D2016"/><circle cx="11" cy="34" r="3" fill="#2D2016"/>
+      <path d="M-11 48 Q0 56 11 48" stroke="#8C4A27" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </g></g>
+    ${embers}
+  </svg>`;
+}
+
+function archeryFxSvg() {
+  const streaks = Array.from({ length: 7 }, (_, i) => `<line class="streak" x1="0" y1="${60 + i * 52}" x2="90" y2="${60 + i * 52}" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" style="animation-delay:${(i * 0.7).toFixed(1)}s"/>`).join('');
+  return `<svg viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">${streaks}</svg>`;
+}
+
+function setupReticle() {
+  const st = document.getElementById('archeryStage');
+  let r = st.querySelector('.reticle');
+  if (!r) { r = document.createElement('div'); r.className = 'reticle'; st.appendChild(r); }
+  st.onpointermove = e => {
+    const b = st.getBoundingClientRect();
+    r.style.left = (e.clientX - b.left) + 'px';
+    r.style.top = (e.clientY - b.top) + 'px';
+    r.style.opacity = 1;
+  };
+  st.onpointerleave = () => { r.style.opacity = 0; };
+}
+
+function toast(text, color) {
+  const st = document.getElementById('archeryStage');
+  const d = document.createElement('div');
+  d.className = 'toast';
+  d.textContent = text;
+  d.style.background = color;
+  st.appendChild(d);
+  setTimeout(() => d.remove(), 1100);
+}
+
+// =========================================================
+// 5. VIDEO (auto-transitions, German narration + Turkish subs)
+// =========================================================
+function openVideo(loc) {
+  currentLoc = loc;
+  sentDe = loc.de.match(/[^.!?]+[.!?]+/g) || [loc.de];
+  sentTr = loc.tr.match(/[^.!?]+[.!?]+/g) || [loc.tr];
+  videoIdx = 0; videoElapsed = 0;
+  videoTotal = Math.max(18, sentDe.length * 4.8);
+  videoPlaying = true;
+
+  document.getElementById('videoMeta').textContent = `${loc.name} • Antalya, Türkiye`;
+  document.getElementById('videoStage').innerHTML = buildScene(loc.theme);
+  document.getElementById('videoStage').classList.remove('paused');
+  document.getElementById('videoPlayBtn').textContent = '⏸ Pause';
+  document.getElementById('videoModal').classList.add('open');
+
+  clearInterval(progressTimer);
+  progressTimer = setInterval(() => {
+    if (!videoPlaying) return;
+    videoElapsed = Math.min(videoTotal, videoElapsed + 0.25);
+    document.getElementById('videoScrubber').value = (videoElapsed / videoTotal) * 100;
+    document.getElementById('videoTime').textContent = `${fmt(videoElapsed)} / ${fmt(videoTotal)}`;
+  }, 250);
+  playSentence();
+}
+
+function fmt(s) { return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`; }
+
+function playSentence() {
+  if (!videoPlaying || !currentLoc) return;
+  if (videoIdx >= sentDe.length) { finishVideo(); return; }
+  const de = sentDe[videoIdx].trim();
+  const deEl = document.getElementById('videoDe');
+  deEl.textContent = de;
+  deEl.classList.remove('sub-in'); void deEl.offsetWidth; deEl.classList.add('sub-in');
+  const trEl = document.getElementById('videoTr');
+  trEl.textContent = (sentTr[videoIdx] || '').trim();
+  trEl.style.display = showTurkish ? 'block' : 'none';
+  speakDe(de, () => { if (!videoPlaying) return; videoIdx++; playSentence(); });
+}
+
+function toggleVideoPlay() {
+  sfxClick();
+  videoPlaying = !videoPlaying;
+  const stage = document.getElementById('videoStage');
+  const btn = document.getElementById('videoPlayBtn');
+  if (videoPlaying) { btn.textContent = '⏸ Pause'; stage.classList.remove('paused'); playSentence(); }
+  else { btn.textContent = '▶ Play'; stage.classList.add('paused'); clearTimeout(fallbackTimer); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+}
+
+function restartVideo() {
+  sfxClick();
+  clearTimeout(fallbackTimer);
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  videoIdx = 0; videoElapsed = 0; videoPlaying = true;
+  document.getElementById('videoPlayBtn').textContent = '⏸ Pause';
+  document.getElementById('videoStage').classList.remove('paused');
+  playSentence();
+}
+
+function toggleTurkishSubs() {
+  sfxClick();
+  showTurkish = !showTurkish;
+  document.getElementById('videoTr').style.display = showTurkish ? 'block' : 'none';
+}
+
+function closeVideo() {
+  videoPlaying = false;
+  clearTimeout(fallbackTimer);
+  clearInterval(progressTimer);
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  document.getElementById('videoModal').classList.remove('open');
+}
+
+function finishVideo() {
+  const loc = currentLoc;
+  closeVideo();
+  if (!loc) return;
+  loc.type === 'restaurant' ? openKitchen(loc) : openArchery(loc);
+}
+
+function replayFrom(from) {
+  if (from === 'kitchen') closeKitchen(false);
+  if (from === 'archery') closeArchery(false);
+  if (currentLoc) openVideo(currentLoc);
+}
+
+// =========================================================
+// 6. GAME A: KITCHEN (Et Sote)
+// =========================================================
+function kitchenSvg() {
+  const bubbles = [[372, 260], [405, 250], [438, 262], [392, 244]].map(([x, y], i) =>
+    `<circle class="bubble" cx="${x}" cy="${y}" r="${4 + (i % 2) * 2}" fill="#FFE9C4" style="animation-delay:${i * .25}s"/>`).join('');
+  const steam = [[360, 200], [420, 190], [478, 200]].map(([x, y], i) =>
+    `<circle class="steam" cx="${x}" cy="${y}" r="18" fill="#FFFBF3" opacity=".35" style="animation-delay:${i * .6}s"/>`).join('');
+  const flames = [[330, 0], [372, 1], [414, 2], [456, 3], [498, 4], [540, 5]].map(([x, i]) =>
+    `<path class="flame" d="M ${x - 16} 0 Q ${x - 6} -${34 + (i % 2) * 10} ${x + 4} 0" fill="${i % 2 ? '#FFB347' : '#E8803A'}" style="animation-delay:${i * .05}s"/>`).join('');
+  return `
+  <svg viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%">
+    <rect width="960" height="540" fill="#2E1C13"/>
+    <radialGradient id="kGlow" cx="50%" cy="72%" r="60%"><stop offset="0%" stop-color="#F0A060" stop-opacity=".45"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <rect width="960" height="540" fill="url(#kGlow)"/>
+    <g stroke="#3F2A1D" stroke-width="2">${[90, 180, 270, 360].map(y => `<line x1="0" y1="${y}" x2="960" y2="${y}"/>`).join('')}${[160, 320, 480, 640, 800].map(x => `<line x1="${x}" y1="0" x2="${x}" y2="360"/>`).join('')}</g>
+    <g transform="translate(36,28)">
+      <rect width="330" height="64" rx="16" fill="#FFFBF3" stroke="#D9C2A0" stroke-width="2.5"/>
+      <text id="chefDe" x="165" y="30" text-anchor="middle" font-family="Georgia, serif" font-size="17" font-weight="700" fill="#C4622A">Lass uns in die Küche gehen!</text>
+      <text id="chefTr" x="165" y="50" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#4F6E7C">Doğru bil, et soteyi nefis pişir!</text>
+    </g>
+    <rect x="0" y="380" width="960" height="160" fill="#4A4038"/>
+    <rect x="0" y="380" width="960" height="8" fill="#8F8379"/>
+    <rect x="300" y="366" width="360" height="26" rx="8" fill="#231E1A"/>
+    <g transform="translate(480,372)">${flames}</g>
+    <g>${steam}</g>
+    <g id="panGroup">
+      <rect x="170" y="305" width="170" height="22" rx="11" fill="#1C1917" transform="rotate(-6 255 316)"/>
+      <rect x="175" y="309" width="60" height="14" rx="7" fill="#C4622A" transform="rotate(-6 255 316)"/>
+      <path d="M 300 300 L 660 300 L 625 362 Q 480 376 335 362 Z" fill="#1C1917" stroke="#57534E" stroke-width="4"/>
+      <ellipse cx="480" cy="300" rx="176" ry="24" fill="#292524" stroke="#6B625B" stroke-width="3"/>
+      <g id="soteFood">
+        <ellipse cx="420" cy="296" rx="28" ry="14" fill="#8C4A27"/>
+        <ellipse cx="470" cy="292" rx="30" ry="15" fill="#A0562F"/>
+        <ellipse cx="524" cy="296" rx="28" ry="14" fill="#8C4A27"/>
+        <ellipse cx="572" cy="298" rx="24" ry="12" fill="#7A3E1F"/>
+        <rect x="446" y="282" width="20" height="9" rx="4" fill="#2E8B6A" transform="rotate(-12 456 286)"/>
+        <rect x="530" y="282" width="20" height="9" rx="4" fill="#2E8B6A" transform="rotate(15 540 286)"/>
+        <circle cx="480" cy="287" r="9" fill="#C8443A"/>
+        <circle cx="400" cy="296" r="7" fill="#B53C2E"/>
+        <circle cx="600" cy="296" r="7" fill="#C8443A"/>
+      </g>
+      ${bubbles}
+    </g>
+    <g id="burntSmoke" opacity="0">
+      <circle class="smoke-puff" cx="430" cy="210" r="50" fill="#1C1917" fill-opacity=".8"/>
+      <circle class="smoke-puff" cx="500" cy="180" r="60" fill="#292524" fill-opacity=".82" style="animation-delay:.5s"/>
+      <circle class="smoke-puff" cx="560" cy="215" r="44" fill="#1C1917" fill-opacity=".76" style="animation-delay:1s"/>
+      <text x="480" y="200" text-anchor="middle" font-family="Georgia, serif" font-size="26" font-weight="700" fill="#F2B8A2">Yandı! (Verbrannt!)</text>
+    </g>
+  </svg>`;
+}
+
+function openKitchen(loc) {
+  currentLoc = loc;
+  kitchenQ = 0; kitchenBusy = false;
+  document.getElementById('kitchenTitle').textContent = loc.name;
+  document.getElementById('kitchenStage').innerHTML = kitchenSvg() + kitchenFx() + `
+    <div id="kitchenFail" class="overlay"><div class="card">
+      <h3 style="color:var(--red)">Eyvah! Et Sote Yandı</h3>
+      <p>Yanlış cevap verdiğin için tava yandı. Videoyu tekrar izleyebilir veya yeniden deneyebilirsin.</p>
+      <div class="row"><button class="btn btn-ghost" onclick="replayFrom('kitchen')">Videoyu Tekrar İzle</button>
+      <button class="btn btn-primary" onclick="retryKitchen()">Tekrar Dene</button></div></div></div>
+    <div id="kitchenWin" class="overlay"><div class="card">
+      <div style="font-size:40px">👨‍🍳</div>
+      <h3 style="color:var(--green)">Tebrikler! Nefis Pişti</h3>
+      <p>3 soruyu da doğru bildin ve bu restoranı tamamladın.</p>
+      <button class="btn btn-primary" onclick="closeKitchen()">Haritaya Dön</button></div></div>`;
+  document.getElementById('kitchenModal').classList.add('open');
+  speakDe('Lass uns in die Küche gehen!');
+  renderKitchenQuestion();
+}
+
+function renderKitchenQuestion() {
+  const q = currentLoc.questions[kitchenQ];
+  document.getElementById('kitchenBadge').textContent = `Soru ${kitchenQ + 1} / 3`;
+  document.getElementById('kitchenQuestion').textContent = q.q;
+  const wrap = document.getElementById('kitchenOptions');
+  wrap.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = opt;
+    b.onclick = () => checkKitchen(i, q.correct);
+    wrap.appendChild(b);
+  });
+}
+
+function setChef(de, tr) {
+  document.getElementById('chefDe').textContent = de;
+  document.getElementById('chefTr').textContent = tr;
+}
+
+function checkKitchen(sel, correct) {
+  if (kitchenBusy) return;
+  kitchenBusy = true;
+  const pan = document.getElementById('panGroup');
+  if (sel === correct) {
+    sfxCorrect();
+    pan.classList.remove('pan-toss'); void pan.getBBox(); pan.classList.add('pan-toss');
+    const sx = [360, 600, 480].map((x, i) => `<circle class="sparkle" cx="${x}" cy="${260 - i * 10}" r="9" fill="#FFD28A" style="animation-delay:${i * .1}s"/>`).join('');
+    document.getElementById('kitchenStage').querySelector('svg').insertAdjacentHTML('beforeend', `<g class="fx">${sx}</g>`);
+    setChef('Sehr gut! Perfekt!', 'Harika! Et sote nefis pişiyor.');
+    setTimeout(() => {
+      document.querySelectorAll('#kitchenStage .fx').forEach(n => n.remove());
+      kitchenQ++;
+      kitchenBusy = false;
+      if (kitchenQ >= 3) {
+        sfxFanfare();
+        completedIds.add(currentLoc.id);
+        renderMap();
+        document.getElementById('kitchenWin').classList.add('show');
+      } else renderKitchenQuestion();
+    }, 950);
+  } else {
+    sfxBurnt();
+    document.getElementById('burntSmoke').setAttribute('opacity', '1');
+    setChef('Oh nein! Verbrannt!', 'Eyvah, sote yandı!');
+    document.getElementById('kitchenStage').classList.add('shake');
+    setTimeout(() => {
+      document.getElementById('kitchenStage').classList.remove('shake');
+      document.getElementById('kitchenFail').classList.add('show');
+      kitchenBusy = false;
+    }, 500);
+  }
+}
+
+function retryKitchen() {
+  document.getElementById('kitchenFail').classList.remove('show');
+  document.getElementById('burntSmoke').setAttribute('opacity', '0');
+  setChef('Noch einmal!', 'Tekrar deneyelim!');
+  renderKitchenQuestion();
+}
+
+function closeKitchen(refresh = true) {
+  document.getElementById('kitchenModal').classList.remove('open');
+  if (refresh) renderMap();
+}
+
+// =========================================================
+// 7. GAME B: ARCHERY (open sky, balloons, arrow flight)
+// =========================================================
+const BALLOON_X = [230, 480, 730];
+const BALLOON_Y = [205, 165, 205];
+const BALLOON_COLORS = ['#E8803A', '#1B6B8A', '#F4C152'];
+
+function archerySvgShell(theme) {
+  return `
+    ${buildScene(theme).replace('<svg ', '<svg id="archeryBase" style="position:absolute;inset:0;width:100%;height:100%" ')}
+    <svg viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">
+      <g id="meadow"><path d="M0 470 Q 240 440 480 470 T 960 470 L960 540 L0 540 Z" fill="#8DB36A" opacity=".85"/></g>
+      <g id="targetGroup" opacity="0" transform="translate(480,190) scale(.2)">
+        <line x1="-22" y1="70" x2="-38" y2="140" stroke="#5A331C" stroke-width="9" stroke-linecap="round"/>
+        <line x1="22" y1="70" x2="38" y2="140" stroke="#5A331C" stroke-width="9" stroke-linecap="round"/>
+        <circle r="88" fill="#FFFBF3" stroke="#12384A" stroke-width="4"/>
+        <circle r="68" fill="#1B6B8A"/><circle r="48" fill="#C8443A"/><circle r="28" fill="#F4C152"/><circle r="13" fill="#732018"/>
+        <text y="-100" text-anchor="middle" font-family="Georgia, serif" font-size="24" font-weight="700" fill="#12384A" stroke="#FFFBF3" stroke-width="4" paint-order="stroke">12</text>
+      </g>
+      <g id="balloons"></g>
+      <g id="popFx"></g>
+      <path d="M 370 540 Q 480 430 590 540" fill="none" stroke="#7A4A22" stroke-width="12" stroke-linecap="round"/>
+      <g id="arrow" class="arrow" style="transform-origin:480px 440px">
+        <line x1="480" y1="448" x2="480" y2="520" stroke="#6E4023" stroke-width="7" stroke-linecap="round"/>
+        <polygon points="480,430 470,452 490,452" fill="#3D322B"/>
+        <path d="M 480 515 L 458 540 L 480 530 L 502 540 Z" fill="#E8803A"/>
+      </g>
+    </svg>`;
+}
+
+function renderArcheryQuestion() {
+  const q = currentLoc.questions[archeryQ];
+  document.getElementById('archeryBadge').textContent = `Soru ${archeryQ + 1} / 3`;
+  document.getElementById('archeryQuestion').textContent = q.q;
+  const layer = document.getElementById('balloons');
+  layer.innerHTML = '';
+  const arrow = document.getElementById('arrow');
+  arrow.classList.remove('drop');
+  arrow.style.transition = 'none';
+  arrow.style.transform = 'translate(0px,0px)';
+  void arrow.getBoundingClientRect();
+  arrow.style.transition = '';
+
+  q.options.forEach((opt, i) => {
+    const x = BALLOON_X[i], y = BALLOON_Y[i];
+    const g = el('g', { class: 'balloon' });
+    g.onclick = () => shoot(i, q.correct, x, y, g);
+    const short = opt.length > 22 ? opt.slice(0, 20) + '…' : opt;
+    const w = Math.max(120, short.length * 8 + 24);
+    g.innerHTML = `
+      <g class="balloon-pop-wrap">
+        <g class="body">
+          <line x1="${x}" y1="${y + 56}" x2="${x}" y2="${y + 104}" stroke="#4A3426" stroke-width="2"/>
+          <ellipse cx="${x}" cy="${y}" rx="48" ry="58" fill="${BALLOON_COLORS[i]}" stroke="#FFFBF3" stroke-width="3"/>
+          <ellipse cx="${x - 16}" cy="${y - 20}" rx="9" ry="18" fill="#FFFFFF" opacity=".4" transform="rotate(-18 ${x - 16} ${y - 20})"/>
+          <polygon points="${x - 8},${y + 56} ${x + 8},${y + 56} ${x},${y + 66}" fill="${BALLOON_COLORS[i]}"/>
+          <rect x="${x - w / 2}" y="${y + 104}" width="${w}" height="40" rx="12" fill="#FFFBF3" stroke="#D9C2A0" stroke-width="2"/>
+          <text x="${x}" y="${y + 129}" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="700" fill="#12384A">${short}</text>
+        </g>
+      </g>`;
+    layer.appendChild(g);
+  });
+}
+
+function shoot(sel, correct, bx, by, balloonEl) {
+  if (archeryBusy) return;
+  archeryBusy = true;
+  const arrow = document.getElementById('arrow');
+  const dx = bx - 480, dy = (by + 10) - 440;
+  const tilt = dx * 0.02;
+  sfxTwang();
+  arrow.style.transition = 'transform .45s cubic-bezier(.3,.1,.6,1)';
+  arrow.style.transform = `translate(${dx}px, ${dy}px) rotate(${tilt}deg)`;
+
+  setTimeout(() => {
+    if (sel === correct) {
+      sfxPop();
+      toast('Tam isabet!', '#2E8B6A');
+      const body = balloonEl.querySelector('.body');
+      body.style.transition = 'transform .25s ease-in, opacity .25s ease-in';
+      body.style.transformBox = 'fill-box';
+      body.style.transformOrigin = 'center';
+      body.style.transform = 'scale(1.4)';
+      body.style.opacity = '0';
+      burst(bx, by);
+      arrow.style.opacity = '0';
+      setTimeout(() => {
+        if (archeryQ < 2) {
+          archeryQ++;
+          archeryBusy = false;
+          renderArcheryQuestion();
+        } else {
+          zoomTarget();
+        }
+      }, 650);
+    } else {
+      sfxThud();
+      toast('Yanlış balon!', '#C8443A');
+      arrow.classList.add('drop');
+      arrow.style.transform = `translate(${dx}px, ${dy + 420}px) rotate(${tilt + 25}deg)`;
+      arrow.style.opacity = '0';
+      setTimeout(() => {
+        document.getElementById('archeryStage').classList.add('shake');
+        setTimeout(() => document.getElementById('archeryStage').classList.remove('shake'), 430);
+        document.getElementById('archeryOverlayFail').classList.add('show');
+        archeryBusy = false;
+      }, 620);
+    }
+  }, 460);
+}
+
+function burst(x, y) {
+  const layer = document.getElementById('popFx');
+  layer.innerHTML = '';
+  const cols = ['#E8803A', '#1B6B8A', '#F4C152', '#2E8B6A', '#C8443A', '#FFFBF3'];
+  for (let i = 0; i < 16; i++) {
+    const a = (Math.PI * 2 * i) / 16;
+    const c = el('circle', { cx: x, cy: y, r: 6, fill: cols[i % cols.length], class: 'confetti' });
+    layer.appendChild(c);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      c.style.transform = `translate(${Math.cos(a) * 90}px, ${Math.sin(a) * 90}px)`;
+      c.style.opacity = '0';
+    }));
+  }
+  setTimeout(() => { layer.innerHTML = ''; }, 800);
+}
+
+function zoomTarget() {
+  const board = document.getElementById('targetGroup');
+  document.getElementById('balloons').innerHTML = '';
+  board.setAttribute('opacity', '1');
+  sfxFanfare();
+  const start = performance.now();
+  (function step(now) {
+    const t = Math.min(1, (now - start) / 600);
+    const s = 0.2 + (1 - Math.pow(1 - t, 3)) * 1.0;
+    board.setAttribute('transform', `translate(480,190) scale(${s})`);
+    if (t < 1) requestAnimationFrame(step);
+    else {
+      board.classList.remove('wobble'); void board.getBBox(); board.classList.add('wobble');
+      completedIds.add(currentLoc.id);
+      renderMap();
+      setTimeout(() => document.getElementById('archeryOverlayWin').classList.add('show'), 600);
+    }
+  })(start);
+}
+
+function openArchery(loc) {
+  currentLoc = loc;
+  archeryQ = 0; archeryBusy = false;
+  document.getElementById('archeryTitle').textContent = loc.name;
+  const bg = document.getElementById('archeryBg');
+  bg.innerHTML = archerySvgShell(loc.theme) + archeryFxSvg();
+  setupReticle();
+  document.getElementById('archeryOverlayFail').classList.remove('show');
+  document.getElementById('archeryOverlayWin').classList.remove('show');
+  document.getElementById('archeryModal').classList.add('open');
+  renderArcheryQuestion();
+}
+
+function retryArchery() {
+  document.getElementById('archeryOverlayFail').classList.remove('show');
+  archeryBusy = false;
+  renderArcheryQuestion();
+}
+
+function closeArchery(refresh = true) {
+  document.getElementById('archeryModal').classList.remove('open');
+  if (refresh) renderMap();
+}
+
+// =========================================================
+// INIT
+// =========================================================
+renderMap();
+</script>
+</body>
+</html>
